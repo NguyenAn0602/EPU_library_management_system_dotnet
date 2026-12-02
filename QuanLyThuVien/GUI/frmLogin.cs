@@ -14,6 +14,18 @@ namespace QuanLyThuVien.GUI
 
         private TaiKhoanBUS bus = new TaiKhoanBUS();
 
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            // 
+            // frmLogin
+            // 
+            this.ClientSize = new System.Drawing.Size(1041, 244);
+            this.Name = "frmLogin";
+            this.ResumeLayout(false);
+
+        }
+
         public frmLogin()
         {
             TaoGiaoDienTuDong();

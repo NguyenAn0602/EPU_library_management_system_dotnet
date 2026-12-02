@@ -12,7 +12,7 @@ namespace QuanLyThuVien.GUI
         private Label lblTitle, lblMa, lblTen, lblTL, lblTG, lblNam, lblSL, lblTim;
         private TextBox txtMaSach, txtTenSach, txtTacGia, txtNamXB, txtSoLuong, txtTimKiem;
         private ComboBox cboTheLoai;
-        private Button btnThem, btnSua, btnXoa, btnTimKiem, btnLamMoi;
+        private Button btnThem, btnSua, btnXoa, btnTimKiem, btnLamMoi, btnChuyenMuonTra;
         private DataGridView dgvSach;
 
         // Khởi tạo các lớp nghiệp vụ
@@ -29,7 +29,7 @@ namespace QuanLyThuVien.GUI
         private void TaoGiaoDienTuDong()
         {
             this.Text = "Màn hình 3: Quản Lý Kho Sách";
-            this.Size = new Size(680, 520);
+            this.Size = new Size(680, 565);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -129,6 +129,24 @@ namespace QuanLyThuVien.GUI
             };
             dgvSach.CellClick += DgvSach_CellClick;
 
+            // Nút chuyển tiếp sang Màn hình 4-5-6 (Quản lý Độc giả & Mượn - Trả sách)
+            btnChuyenMuonTra = new Button
+            {
+                Text = "Chuyển Sang Quản Lý Mượn Trả (Màn 4-6) >>",
+                Font = new Font("Arial", 9.5f, FontStyle.Bold),
+                BackColor = Color.LightSkyBlue,
+                Location = new Point(280, 465),
+                Size = new Size(350, 35),
+                Cursor = Cursors.Hand
+            };
+            btnChuyenMuonTra.Click += (s, e) =>
+            {
+                frmMuonTraSach f = new frmMuonTraSach();
+                this.Hide();
+                f.ShowDialog();
+                this.Show();
+            };
+
             // Thêm tất cả control vào Form
             this.Controls.Add(lblTitle);
             this.Controls.Add(lblMa); this.Controls.Add(txtMaSach);
@@ -140,6 +158,7 @@ namespace QuanLyThuVien.GUI
             this.Controls.Add(btnThem); this.Controls.Add(btnSua); this.Controls.Add(btnXoa); this.Controls.Add(btnLamMoi);
             this.Controls.Add(lblTim); this.Controls.Add(txtTimKiem); this.Controls.Add(btnTimKiem);
             this.Controls.Add(dgvSach);
+            this.Controls.Add(btnChuyenMuonTra);
         }
 
         // Tải danh sách thể loại lên ComboBox
