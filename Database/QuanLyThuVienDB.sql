@@ -1,11 +1,18 @@
 CREATE DATABASE IF NOT EXISTS QuanLyThuVien CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE QuanLyThuVien;
 
--- Xóa bảng cũ nếu đã tồn tại (theo đúng thứ tự khóa ngoại)
+-- Xóa bảng cũ nếu đã tồn tại (theo đúng thứ tự khóa ngoại: bảng con xóa trước, bảng cha xóa sau)
+DROP TABLE IF EXISTS ChiTietPhieuMuon;
+DROP TABLE IF EXISTS PhieuMuon;
+DROP TABLE IF EXISTS DocGia;
 DROP TABLE IF EXISTS Sach;
 DROP TABLE IF EXISTS TheLoai;
 DROP TABLE IF EXISTS NhaXuatBan;
 DROP TABLE IF EXISTS TaiKhoan;
+
+
+-- PHẦN 1: CÁC BẢNG CỦA NHÓM TRƯỞNG (MÀN HÌNH 1, 2, 3 - GIỮ NGUYÊN)
+
 
 -- 1. Bảng Tài Khoản (Màn hình 1 - Đăng nhập)
 CREATE TABLE TaiKhoan (
@@ -51,6 +58,60 @@ CREATE TABLE Sach (
 INSERT INTO Sach VALUES 
 ('S01', 'Lập trình C# WinForms', 'TL01', 'NXB01', 2024, 15, 'Trần Đình Duy'),
 ('S02', 'Tối ưu hóa CSDL SQL Server', 'TL02', 'NXB01', 2023, 10, 'Nguyễn Văn A');
+
+
+-- PHẦN 2: MÀN HÌNH 4, 5, 6
+
+
+-- 5. Bảng Độc Giả (Màn hình 4 - Quản lý Độc giả & Kiểm tra hạn thẻ)
+CREATE TABLE DocGia (
+    MaDocGia VARCHAR(10) PRIMARY KEY,
+    HoTen VARCHAR(100) NOT NULL,
+    NgaySinh DATE,
+    SDT VARCHAR(15),
+    Email VARCHAR(100),
+    NgayCapThe DATE NOT NULL,
+    NgayHetHan DATE NOT NULL,
+    TrangThaiThe VARCHAR(30) DEFAULT 'Hoạt động' -- 'Hoạt động', 'Hết hạn'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO DocGia VALUES
+('DG01', 'Nguyễn Hữu Trường', '2006-06-13', '0988111222', 'truong@epu.edu.vn', '2026-01-01', '2027-01-01', 'Hoạt động'),
+('DG02', 'Lê Thị Thu Hà', '2006-09-15', '0912345678', 'ha@epu.edu.vn', '2025-01-01', '2026-01-01', 'Hết hạn');
+
+-- 6. Bảng Phiếu Mượn (Màn hình 5 & 6 - Lập phiếu mượn & Quản lý trả sách)
+CREATE TABLE PhieuMuon (
+    MaPhieu VARCHAR(10) PRIMARY KEY,
+    MaDocGia VARCHAR(10) NOT NULL,
+    MaNV VARCHAR(10),
+    NgayMuon DATETIME DEFAULT CURRENT_TIMESTAMP,
+    HanTra DATETIME NOT NULL,
+    NgayTraThucTe DATETIME NULL,
+    TrangThai VARCHAR(30) DEFAULT 'Đang mượn', -- 'Đang mượn', 'Đã trả'
+    FOREIGN KEY (MaDocGia) REFERENCES DocGia(MaDocGia)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO PhieuMuon (MaPhieu, MaDocGia, MaNV, NgayMuon, HanTra, NgayTraThucTe, TrangThai) VALUES
+('PM01', 'DG01', 'NV01', '2026-11-20 08:30:00', '2026-12-04 08:30:00', NULL, 'Đang mượn'),
+('PM02', 'DG01', 'NV01', '2026-11-01 09:00:00', '2026-11-15 09:00:00', NULL, 'Đang mượn'); -- Phiếu mẫu quá hạn để test Màn hình 6
+
+-- 7. Bảng Chi Tiết Phiếu Mượn (Khớp khóa ngoại VARCHAR(10) với bảng Sach của nhóm trưởng)
+CREATE TABLE ChiTietPhieuMuon (
+    MaPhieu VARCHAR(10) NOT NULL,
+    MaSach VARCHAR(10) NOT NULL,
+    SoLuongMuon INT NOT NULL DEFAULT 1 CHECK (SoLuongMuon > 0),
+    TinhTrangKhiTra VARCHAR(100) NULL, -- Lưu ghi chú hư hỏng/mất sách cho Màn hình 8 của Thành viên C
+    PRIMARY KEY (MaPhieu, MaSach),
+    FOREIGN KEY (MaPhieu) REFERENCES PhieuMuon(MaPhieu) ON DELETE CASCADE,
+    FOREIGN KEY (MaSach) REFERENCES Sach(MaSach)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO ChiTietPhieuMuon VALUES
+('PM01', 'S01', 2, NULL),
+('PM02', 'S02', 1, NULL);
+
+
+-- CẤU HÌNH TÀI KHOẢN KẾT NỐI DÙNG CHUNG CỦA NHÓM
 
 ALTER USER 'root'@'localhost' IDENTIFIED BY '12345';
 FLUSH PRIVILEGES;
