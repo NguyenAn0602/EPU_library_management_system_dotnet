@@ -1,37 +1,63 @@
 ﻿using System;
-using System.Collections.Generic;
-using QuanLyThuVien.DAL;
-using QuanLyThuVien.DTO;
+using System.Data;
+using MySql.Data.MySqlClient;
 
 namespace QuanLyThuVien.BUS
 {
     public class TheLoaiBUS
     {
-        private TheLoaiDAL dal = new TheLoaiDAL();
+        // Kiểm tra Pwd= nếu MySQL máy bạn có mật khẩu (ví dụ Pwd=123456;)
+        private string connStr = "Server=localhost;Database=QuanLyThuVien;Uid=root;Pwd=12345;";
 
-        // 1. Lấy danh sách thể loại để hiển thị lên bảng
-        public List<TheLoaiDTO> GetList()
+        public DataTable LayDanhSachTheLoai()
         {
-            return dal.LayDanhSach();
+            DataTable dt = new DataTable();
+            using (MySqlConnection conn = new MySqlConnection(connStr))
+            {
+                conn.Open();
+                string query = "SELECT MaTheLoai AS 'Mã Thể Loại', TenTheLoai AS 'Tên Thể Loại' FROM TheLoai";
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                MySqlDataAdapter adapter = new MySqlDataAdapter(cmd);
+                adapter.Fill(dt);
+            }
+            return dt;
         }
 
-        // 2. Kiểm tra tính hợp lệ và thêm thể loại mới
-        public (bool Success, string Message) Them(TheLoaiDTO tl)
+        public bool ThemTheLoai(string ma, string ten)
         {
-            // Kiểm tra nghiệp vụ: Không để trống dữ liệu
-            if (string.IsNullOrWhiteSpace(tl.MaTheLoai) || string.IsNullOrWhiteSpace(tl.TenTheLoai))
+            using (MySqlConnection conn = new MySqlConnection(connStr))
             {
-                return (false, "Vui lòng nhập đầy đủ Mã và Tên thể loại!");
+                conn.Open();
+                string query = "INSERT INTO TheLoai (MaTheLoai, TenTheLoai) VALUES (@ma, @ten)";
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ma", ma);
+                cmd.Parameters.AddWithValue("@ten", ten);
+                return cmd.ExecuteNonQuery() > 0;
             }
+        }
 
-            try
+        public bool SuaTheLoai(string ma, string ten)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connStr))
             {
-                bool res = dal.Them(tl);
-                return res ? (true, "Thêm thể loại thành công!") : (false, "Thêm thất bại!");
+                conn.Open();
+                string query = "UPDATE TheLoai SET TenTheLoai = @ten WHERE MaTheLoai = @ma";
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ma", ma);
+                cmd.Parameters.AddWithValue("@ten", ten);
+                return cmd.ExecuteNonQuery() > 0;
             }
-            catch (Exception ex)
+        }
+
+        public bool XoaTheLoai(string ma)
+        {
+            using (MySqlConnection conn = new MySqlConnection(connStr))
             {
-                return (false, "Lỗi khi thêm: " + ex.Message);
+                conn.Open();
+                string query = "DELETE FROM TheLoai WHERE MaTheLoai = @ma";
+                MySqlCommand cmd = new MySqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@ma", ma);
+                return cmd.ExecuteNonQuery() > 0;
             }
         }
     }

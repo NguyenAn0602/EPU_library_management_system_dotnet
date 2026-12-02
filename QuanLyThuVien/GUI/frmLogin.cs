@@ -8,68 +8,105 @@ namespace QuanLyThuVien.GUI
 {
     public partial class frmLogin : Form
     {
-        private Label lblTitle, lblUsername, lblPassword;
-        private TextBox txtUsername, txtPassword;
+        // Khai báo các Control ở cấp Class
+        private Label lblTitle;
+        private Label lblUsername;
+        private Label lblPassword;
+        private TextBox txtUsername;
+        private TextBox txtPassword;
         private Button btnLogin;
 
         private TaiKhoanBUS bus = new TaiKhoanBUS();
 
+        public frmLogin()
+        {
+            // Gọi hàm khởi tạo chuẩn của Visual Studio Designer
+            InitializeComponent();
+        }
+
         private void InitializeComponent()
         {
+            this.lblTitle = new System.Windows.Forms.Label();
+            this.lblUsername = new System.Windows.Forms.Label();
+            this.txtUsername = new System.Windows.Forms.TextBox();
+            this.lblPassword = new System.Windows.Forms.Label();
+            this.txtPassword = new System.Windows.Forms.TextBox();
+            this.btnLogin = new System.Windows.Forms.Button();
             this.SuspendLayout();
+            // 
+            // lblTitle
+            // 
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Font = new System.Drawing.Font("Arial", 13F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.DarkBlue;
+            this.lblTitle.Location = new System.Drawing.Point(85, 20);
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Size = new System.Drawing.Size(365, 30);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "ĐĂNG NHẬP THƯ VIỆN EPU";
+            // 
+            // lblUsername
+            // 
+            this.lblUsername.AutoSize = true;
+            this.lblUsername.Location = new System.Drawing.Point(35, 70);
+            this.lblUsername.Name = "lblUsername";
+            this.lblUsername.Size = new System.Drawing.Size(120, 20);
+            this.lblUsername.TabIndex = 1;
+            this.lblUsername.Text = "Tên đăng nhập:";
+            // 
+            // txtUsername
+            // 
+            this.txtUsername.Location = new System.Drawing.Point(145, 67);
+            this.txtUsername.Name = "txtUsername";
+            this.txtUsername.Size = new System.Drawing.Size(195, 26);
+            this.txtUsername.TabIndex = 2;
+            // 
+            // lblPassword
+            // 
+            this.lblPassword.AutoSize = true;
+            this.lblPassword.Location = new System.Drawing.Point(35, 110);
+            this.lblPassword.Name = "lblPassword";
+            this.lblPassword.Size = new System.Drawing.Size(79, 20);
+            this.lblPassword.TabIndex = 3;
+            this.lblPassword.Text = "Mật khẩu:";
+            // 
+            // txtPassword
+            // 
+            this.txtPassword.Location = new System.Drawing.Point(145, 107);
+            this.txtPassword.Name = "txtPassword";
+            this.txtPassword.PasswordChar = '*';
+            this.txtPassword.Size = new System.Drawing.Size(195, 26);
+            this.txtPassword.TabIndex = 4;
+            // 
+            // btnLogin
+            // 
+            this.btnLogin.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnLogin.Font = new System.Drawing.Font("Arial", 9F, System.Drawing.FontStyle.Bold);
+            this.btnLogin.Location = new System.Drawing.Point(145, 150);
+            this.btnLogin.Name = "btnLogin";
+            this.btnLogin.Size = new System.Drawing.Size(126, 32);
+            this.btnLogin.TabIndex = 5;
+            this.btnLogin.Text = "Đăng nhập";
+            this.btnLogin.UseVisualStyleBackColor = true;
+            this.btnLogin.Click += new System.EventHandler(this.BtnLogin_Click);
             // 
             // frmLogin
             // 
-            this.ClientSize = new System.Drawing.Size(1041, 244);
-            this.Name = "frmLogin";
-            this.ResumeLayout(false);
-
-        }
-
-        public frmLogin()
-        {
-            TaoGiaoDienTuDong();
-        }
-
-        private void TaoGiaoDienTuDong()
-        {
-            this.Text = "Đăng nhập - Hệ Thống Thư Viện";
-            this.Size = new Size(400, 260);
-            this.StartPosition = FormStartPosition.CenterScreen;
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.ClientSize = new System.Drawing.Size(534, 334);
+            this.Controls.Add(this.lblTitle);
+            this.Controls.Add(this.lblUsername);
+            this.Controls.Add(this.txtUsername);
+            this.Controls.Add(this.lblPassword);
+            this.Controls.Add(this.txtPassword);
+            this.Controls.Add(this.btnLogin);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
+            this.Name = "frmLogin";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "Đăng nhập - Hệ Thống Thư Viện";
+            this.ResumeLayout(false);
+            this.PerformLayout();
 
-            lblTitle = new Label
-            {
-                Text = "ĐĂNG NHẬP THƯ VIỆN EPU",
-                Font = new Font("Arial", 13, FontStyle.Bold),
-                ForeColor = Color.DarkBlue,
-                Location = new Point(85, 20),
-                AutoSize = true
-            };
-
-            lblUsername = new Label { Text = "Tên đăng nhập:", Location = new Point(35, 70), AutoSize = true };
-            txtUsername = new TextBox { Location = new Point(145, 67), Size = new Size(195, 25) };
-
-            lblPassword = new Label { Text = "Mật khẩu:", Location = new Point(35, 110), AutoSize = true };
-            txtPassword = new TextBox { Location = new Point(145, 107), Size = new Size(195, 25), PasswordChar = '*' };
-
-            btnLogin = new Button
-            {
-                Text = "Đăng nhập",
-                Font = new Font("Arial", 9, FontStyle.Bold),
-                Location = new Point(145, 150),
-                Size = new Size(110, 32),
-                Cursor = Cursors.Hand
-            };
-            btnLogin.Click += BtnLogin_Click;
-
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(lblUsername);
-            this.Controls.Add(txtUsername);
-            this.Controls.Add(lblPassword);
-            this.Controls.Add(txtPassword);
-            this.Controls.Add(btnLogin);
         }
 
         private void BtnLogin_Click(object sender, EventArgs e)

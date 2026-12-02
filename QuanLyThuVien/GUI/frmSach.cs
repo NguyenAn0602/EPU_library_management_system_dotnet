@@ -1,272 +1,317 @@
 ﻿using System;
 using System.Drawing;
+using System.Data;
 using System.Windows.Forms;
 using QuanLyThuVien.BUS;
-using QuanLyThuVien.DTO;
 
 namespace QuanLyThuVien.GUI
 {
     public partial class frmSach : Form
     {
-        // Khai báo các thành phần giao diện
-        private Label lblTitle, lblMa, lblTen, lblTL, lblTG, lblNam, lblSL, lblTim;
-        private TextBox txtMaSach, txtTenSach, txtTacGia, txtNamXB, txtSoLuong, txtTimKiem;
-        private ComboBox cboTheLoai;
-        private Button btnThem, btnSua, btnXoa, btnTimKiem, btnLamMoi, btnChuyenMuonTra;
+        private Label lblTitle, lblMaSach, lblTenSach, lblTheLoai, lblNXB, lblTacGia, lblNamXB, lblSoLuong;
+        private TextBox txtMaSach, txtTenSach, txtTacGia, txtNamXB, txtSoLuong;
+        private ComboBox cbTheLoai, cbNXB;
         private DataGridView dgvSach;
+        private Button btnThem, btnSua, btnXoa, btnChuyenMuonTra;
 
-        // Khởi tạo các lớp nghiệp vụ
         private SachBUS busSach = new SachBUS();
-        private TheLoaiBUS busTL = new TheLoaiBUS();
+        private TheLoaiBUS busTheLoai = new TheLoaiBUS();
+        private NhaXuatBanBUS busNXB = new NhaXuatBanBUS();
 
         public frmSach()
         {
-            TaoGiaoDienTuDong();
-            LoadComboBoxData();
-            LoadData();
+            InitializeComponent();
         }
 
-        private void TaoGiaoDienTuDong()
+        private void InitializeComponent()
         {
-            this.Text = "Màn hình 3: Quản Lý Kho Sách";
-            this.Size = new Size(680, 565);
-            this.StartPosition = FormStartPosition.CenterScreen;
+            this.lblTitle = new Label();
+            this.lblMaSach = new Label();
+            this.lblTenSach = new Label();
+            this.lblTheLoai = new Label();
+            this.lblNXB = new Label();
+            this.lblTacGia = new Label();
+            this.lblNamXB = new Label();
+            this.lblSoLuong = new Label();
+
+            this.txtMaSach = new TextBox();
+            this.txtTenSach = new TextBox();
+            this.txtTacGia = new TextBox();
+            this.txtNamXB = new TextBox();
+            this.txtSoLuong = new TextBox();
+
+            this.cbTheLoai = new ComboBox();
+            this.cbNXB = new ComboBox();
+
+            this.dgvSach = new DataGridView();
+            this.btnThem = new Button();
+            this.btnSua = new Button();
+            this.btnXoa = new Button();
+            this.btnChuyenMuonTra = new Button();
+
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSach)).BeginInit();
+            this.SuspendLayout();
+
+            // Title
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Font = new Font("Arial", 14F, FontStyle.Bold);
+            this.lblTitle.ForeColor = Color.DarkBlue;
+            this.lblTitle.Location = new Point(260, 15);
+            this.lblTitle.Text = "QUẢN LÝ THÔNG TIN SÁCH";
+
+            // Dòng 1: Mã sách & Tên sách & Tác giả
+            this.lblMaSach.AutoSize = true;
+            this.lblMaSach.Location = new Point(30, 60);
+            this.lblMaSach.Text = "Mã sách:";
+            this.txtMaSach.Location = new Point(100, 57);
+            this.txtMaSach.Size = new Size(130, 22);
+
+            this.lblTenSach.AutoSize = true;
+            this.lblTenSach.Location = new Point(250, 60);
+            this.lblTenSach.Text = "Tên sách:";
+            this.txtTenSach.Location = new Point(320, 57);
+            this.txtTenSach.Size = new Size(200, 22);
+
+            this.lblTacGia.AutoSize = true;
+            this.lblTacGia.Location = new Point(540, 60);
+            this.lblTacGia.Text = "Tác giả:";
+            this.txtTacGia.Location = new Point(600, 57);
+            this.txtTacGia.Size = new Size(130, 22);
+
+            // Dòng 2: Thể loại & NXB & Năm XB & Số lượng
+            this.lblTheLoai.AutoSize = true;
+            this.lblTheLoai.Location = new Point(30, 100);
+            this.lblTheLoai.Text = "Thể loại:";
+            this.cbTheLoai.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cbTheLoai.Location = new Point(100, 97);
+            this.cbTheLoai.Size = new Size(130, 22);
+
+            this.lblNXB.AutoSize = true;
+            this.lblNXB.Location = new Point(250, 100);
+            this.lblNXB.Text = "NXB:";
+            this.cbNXB.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cbNXB.Location = new Point(320, 97);
+            this.cbNXB.Size = new Size(130, 22);
+
+            this.lblNamXB.AutoSize = true;
+            this.lblNamXB.Location = new Point(470, 100);
+            this.lblNamXB.Text = "Năm XB:";
+            this.txtNamXB.Location = new Point(530, 97);
+            this.txtNamXB.Size = new Size(60, 22);
+
+            this.lblSoLuong.AutoSize = true;
+            this.lblSoLuong.Location = new Point(605, 100);
+            this.lblSoLuong.Text = "SL:";
+            this.txtSoLuong.Location = new Point(635, 97);
+            this.txtSoLuong.Size = new Size(95, 22);
+
+            // Nút bấm
+            this.btnThem.Location = new Point(470, 135);
+            this.btnThem.Size = new Size(80, 30);
+            this.btnThem.Text = "Thêm";
+            this.btnThem.Click += new EventHandler(this.btnThem_Click);
+
+            this.btnSua.Location = new Point(555, 135);
+            this.btnSua.Size = new Size(80, 30);
+            this.btnSua.Text = "Sửa";
+            this.btnSua.Click += new EventHandler(this.btnSua_Click);
+
+            this.btnXoa.Location = new Point(640, 135);
+            this.btnXoa.Size = new Size(80, 30);
+            this.btnXoa.Text = "Xóa";
+            this.btnXoa.Click += new EventHandler(this.btnXoa_Click);
+
+            // DataGridView
+            this.dgvSach.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvSach.Location = new Point(30, 180);
+            this.dgvSach.Size = new Size(700, 210);
+            this.dgvSach.CellClick += new DataGridViewCellEventHandler(this.dgvSach_CellClick);
+
+            // Nút chuyển màn hình 4-6
+            this.btnChuyenMuonTra.BackColor = Color.LightSkyBlue;
+            this.btnChuyenMuonTra.Font = new Font("Arial", 10F, FontStyle.Bold);
+            this.btnChuyenMuonTra.Location = new Point(380, 405);
+            this.btnChuyenMuonTra.Size = new Size(350, 40);
+            this.btnChuyenMuonTra.Text = "Chuyển Sang Quản Lý Mượn Trả (Màn 4-6) >>";
+            this.btnChuyenMuonTra.UseVisualStyleBackColor = false;
+            this.btnChuyenMuonTra.Click += new EventHandler(this.btnChuyenMuonTra_Click);
+
+            // Form Settings
+            this.ClientSize = new Size(760, 460);
+            this.Controls.Add(this.lblTitle);
+            this.Controls.Add(this.lblMaSach);
+            this.Controls.Add(this.txtMaSach);
+            this.Controls.Add(this.lblTenSach);
+            this.Controls.Add(this.txtTenSach);
+            this.Controls.Add(this.lblTacGia);
+            this.Controls.Add(this.txtTacGia);
+
+            this.Controls.Add(this.lblTheLoai);
+            this.Controls.Add(this.cbTheLoai);
+            this.Controls.Add(this.lblNXB);
+            this.Controls.Add(this.cbNXB);
+            this.Controls.Add(this.lblNamXB);
+            this.Controls.Add(this.txtNamXB);
+            this.Controls.Add(this.lblSoLuong);
+            this.Controls.Add(this.txtSoLuong);
+
+            this.Controls.Add(this.btnThem);
+            this.Controls.Add(this.btnSua);
+            this.Controls.Add(this.btnXoa);
+            this.Controls.Add(this.dgvSach);
+            this.Controls.Add(this.btnChuyenMuonTra);
+
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
+            this.Name = "frmSach";
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.Text = "Màn hình 3: Quản lý Sách";
+            this.Load += new EventHandler(this.frmSach_Load);
 
-            // Tiêu đề Form
-            lblTitle = new Label
+            ((System.ComponentModel.ISupportInitialize)(this.dgvSach)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+
+        private void frmSach_Load(object sender, EventArgs e)
+        {
+            LoadComboBoxes();
+            LoadDataSach();
+        }
+
+        private void LoadComboBoxes()
+        {
+            try
             {
-                Text = "QUẢN LÝ KHO SÁCH THƯ VIỆN",
-                Font = new Font("Arial", 13, FontStyle.Bold),
-                ForeColor = Color.DarkBlue,
-                Location = new Point(200, 15),
-                AutoSize = true
-            };
+                cbTheLoai.DataSource = busTheLoai.LayDanhSachTheLoai();
+                cbTheLoai.DisplayMember = "Tên Thể Loại";
+                cbTheLoai.ValueMember = "Mã Thể Loại";
 
-            // Dòng 1: Mã sách & Tên sách
-            lblMa = new Label { Text = "Mã Sách:", Location = new Point(30, 55), AutoSize = true };
-            txtMaSach = new TextBox { Location = new Point(110, 52), Size = new Size(150, 22) };
+                cbNXB.DataSource = busNXB.LayDanhSachNhaXuatBan();
+                cbNXB.DisplayMember = "Tên NXB";
+                cbNXB.ValueMember = "Mã NXB";
+            }
+            catch { }
+        }
 
-            lblTen = new Label { Text = "Tên Sách:", Location = new Point(280, 55), AutoSize = true };
-            txtTenSach = new TextBox { Location = new Point(360, 52), Size = new Size(270, 22) };
-
-            // Dòng 2: Thể loại & Tác giả
-            lblTL = new Label { Text = "Thể Loại:", Location = new Point(30, 90), AutoSize = true };
-            cboTheLoai = new ComboBox { Location = new Point(110, 87), Size = new Size(150, 22), DropDownStyle = ComboBoxStyle.DropDownList };
-
-            lblTG = new Label { Text = "Tác Giả:", Location = new Point(280, 90), AutoSize = true };
-            txtTacGia = new TextBox { Location = new Point(360, 87), Size = new Size(270, 22) };
-
-            // Dòng 3: Năm XB, Số lượng
-            lblNam = new Label { Text = "Năm XB:", Location = new Point(30, 125), AutoSize = true };
-            txtNamXB = new TextBox { Location = new Point(110, 122), Size = new Size(80, 22) };
-
-            lblSL = new Label { Text = "Số Lượng:", Location = new Point(205, 125), AutoSize = true };
-            txtSoLuong = new TextBox { Location = new Point(275, 122), Size = new Size(60, 22) };
-
-            // Các nút chức năng: Thêm, Sửa, Xóa, Làm mới
-            btnThem = new Button
+        private void LoadDataSach()
+        {
+            try
             {
-                Text = "Thêm",
-                Font = new Font("Arial", 9, FontStyle.Bold),
-                Location = new Point(355, 120),
-                Size = new Size(65, 28),
-                Cursor = Cursors.Hand
-            };
-            btnThem.Click += BtnThem_Click;
-
-            btnSua = new Button
+                dgvSach.DataSource = null;
+                dgvSach.DataSource = busSach.LayDanhSachSach();
+                if (dgvSach.Columns["MaTheLoai"] != null) dgvSach.Columns["MaTheLoai"].Visible = false;
+                if (dgvSach.Columns["MaNXB"] != null) dgvSach.Columns["MaNXB"].Visible = false;
+            }
+            catch (Exception ex)
             {
-                Text = "Sửa",
-                Font = new Font("Arial", 9, FontStyle.Bold),
-                Location = new Point(425, 120),
-                Size = new Size(65, 28),
-                BackColor = Color.LightYellow,
-                Cursor = Cursors.Hand
-            };
-            btnSua.Click += BtnSua_Click;
+                MessageBox.Show("Lỗi nạp danh sách Sách: " + ex.Message);
+            }
+        }
 
-            btnXoa = new Button
+        private void btnThem_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtMaSach.Text) || string.IsNullOrWhiteSpace(txtTenSach.Text))
             {
-                Text = "Xóa",
-                Font = new Font("Arial", 9, FontStyle.Bold),
-                Location = new Point(495, 120),
-                Size = new Size(65, 28),
-                BackColor = Color.MistyRose,
-                Cursor = Cursors.Hand
-            };
-            btnXoa.Click += BtnXoa_Click;
+                MessageBox.Show("Vui lòng nhập đầy đủ Mã sách và Tên sách!", "Cảnh báo");
+                return;
+            }
+            try
+            {
+                int namXB = int.TryParse(txtNamXB.Text, out int n) ? n : DateTime.Now.Year;
+                int soLuong = int.TryParse(txtSoLuong.Text, out int sl) ? sl : 0;
+                string maTL = cbTheLoai.SelectedValue?.ToString() ?? "";
+                string maNXB = cbNXB.SelectedValue?.ToString() ?? "";
 
-            btnLamMoi = new Button
+                if (busSach.ThemSach(txtMaSach.Text.Trim(), txtTenSach.Text.Trim(), maTL, maNXB, namXB, soLuong, txtTacGia.Text.Trim()))
+                {
+                    MessageBox.Show("Thêm sách mới thành công!", "Thông báo");
+                    LoadDataSach();
+                    ClearInput();
+                }
+            }
+            catch (Exception ex)
             {
-                Text = "Làm mới",
-                Font = new Font("Arial", 9, FontStyle.Regular),
-                Location = new Point(565, 120),
-                Size = new Size(65, 28),
-                Cursor = Cursors.Hand
-            };
-            btnLamMoi.Click += (s, e) => XoaForm();
+                MessageBox.Show("Lỗi thêm sách: " + ex.Message);
+            }
+        }
 
-            // Khung Tìm kiếm
-            lblTim = new Label { Text = "Tìm kiếm:", Location = new Point(30, 168), AutoSize = true, Font = new Font("Arial", 9, FontStyle.Bold) };
-            txtTimKiem = new TextBox { Location = new Point(110, 165), Size = new Size(250, 22) };
+        private void btnSua_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                int namXB = int.TryParse(txtNamXB.Text, out int n) ? n : DateTime.Now.Year;
+                int soLuong = int.TryParse(txtSoLuong.Text, out int sl) ? sl : 0;
+                string maTL = cbTheLoai.SelectedValue?.ToString() ?? "";
+                string maNXB = cbNXB.SelectedValue?.ToString() ?? "";
 
-            btnTimKiem = new Button { Text = "Tìm", Location = new Point(370, 163), Size = new Size(70, 26), Cursor = Cursors.Hand };
-            btnTimKiem.Click += (s, e) =>
+                if (busSach.SuaSach(txtMaSach.Text.Trim(), txtTenSach.Text.Trim(), maTL, maNXB, namXB, soLuong, txtTacGia.Text.Trim()))
+                {
+                    MessageBox.Show("Cập nhật thông tin sách thành công!", "Thông báo");
+                    LoadDataSach();
+                }
+            }
+            catch (Exception ex)
             {
-                dgvSach.DataSource = busSach.Search(txtTimKiem.Text.Trim());
-            };
+                MessageBox.Show("Lỗi sửa sách: " + ex.Message);
+            }
+        }
 
-            // Bảng hiển thị danh sách Sách
-            dgvSach = new DataGridView
+        private void btnXoa_Click(object sender, EventArgs e)
+        {
+            try
             {
-                Location = new Point(30, 200),
-                Size = new Size(600, 250),
-                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                ReadOnly = true,
-                SelectionMode = DataGridViewSelectionMode.FullRowSelect
-            };
-            dgvSach.CellClick += DgvSach_CellClick;
+                if (busSach.XoaSach(txtMaSach.Text.Trim()))
+                {
+                    MessageBox.Show("Xóa sách thành công!", "Thông báo");
+                    LoadDataSach();
+                    ClearInput();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xóa sách: " + ex.Message);
+            }
+        }
 
-            // Nút chuyển tiếp sang Màn hình 4-5-6 (Quản lý Độc giả & Mượn - Trả sách)
-            btnChuyenMuonTra = new Button
+        private void dgvSach_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvSach.Rows[e.RowIndex].Cells["Mã Sách"].Value != null)
             {
-                Text = "Chuyển Sang Quản Lý Mượn Trả (Màn 4-6) >>",
-                Font = new Font("Arial", 9.5f, FontStyle.Bold),
-                BackColor = Color.LightSkyBlue,
-                Location = new Point(280, 465),
-                Size = new Size(350, 35),
-                Cursor = Cursors.Hand
-            };
-            btnChuyenMuonTra.Click += (s, e) =>
+                DataGridViewRow row = dgvSach.Rows[e.RowIndex];
+                txtMaSach.Text = row.Cells["Mã Sách"].Value?.ToString();
+                txtTenSach.Text = row.Cells["Tên Sách"].Value?.ToString();
+                txtTacGia.Text = row.Cells["Tác Giả"].Value?.ToString();
+                txtNamXB.Text = row.Cells["Năm XB"].Value?.ToString();
+                txtSoLuong.Text = row.Cells["Số Lượng"].Value?.ToString();
+
+                if (row.Cells["MaTheLoai"].Value != null) cbTheLoai.SelectedValue = row.Cells["MaTheLoai"].Value.ToString();
+                if (row.Cells["MaNXB"].Value != null) cbNXB.SelectedValue = row.Cells["MaNXB"].Value.ToString();
+            }
+        }
+
+        private void ClearInput()
+        {
+            txtMaSach.Clear();
+            txtTenSach.Clear();
+            txtTacGia.Clear();
+            txtNamXB.Clear();
+            txtSoLuong.Clear();
+        }
+
+        private void btnChuyenMuonTra_Click(object sender, EventArgs e)
+        {
+            try
             {
-                frmMuonTraSach f = new frmMuonTraSach();
+                QuanLyThuVien.GUI.frmMuonTraSach f = new QuanLyThuVien.GUI.frmMuonTraSach();
                 this.Hide();
                 f.ShowDialog();
                 this.Show();
-            };
-
-            // Thêm tất cả control vào Form
-            this.Controls.Add(lblTitle);
-            this.Controls.Add(lblMa); this.Controls.Add(txtMaSach);
-            this.Controls.Add(lblTen); this.Controls.Add(txtTenSach);
-            this.Controls.Add(lblTL); this.Controls.Add(cboTheLoai);
-            this.Controls.Add(lblTG); this.Controls.Add(txtTacGia);
-            this.Controls.Add(lblNam); this.Controls.Add(txtNamXB);
-            this.Controls.Add(lblSL); this.Controls.Add(txtSoLuong);
-            this.Controls.Add(btnThem); this.Controls.Add(btnSua); this.Controls.Add(btnXoa); this.Controls.Add(btnLamMoi);
-            this.Controls.Add(lblTim); this.Controls.Add(txtTimKiem); this.Controls.Add(btnTimKiem);
-            this.Controls.Add(dgvSach);
-            this.Controls.Add(btnChuyenMuonTra);
-        }
-
-        // Tải danh sách thể loại lên ComboBox
-        private void LoadComboBoxData()
-        {
-            cboTheLoai.DataSource = busTL.GetList();
-            cboTheLoai.DisplayMember = "TenTheLoai";
-            cboTheLoai.ValueMember = "MaTheLoai";
-        }
-
-        // Tải danh sách sách lên DataGridView
-        private void LoadData()
-        {
-            dgvSach.DataSource = busSach.GetList();
-        }
-
-        // Điền dữ liệu lên các ô nhập khi click vào một dòng trên bảng
-        private void DgvSach_CellClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0 && dgvSach.Rows[e.RowIndex].Cells["MaSach"].Value != null)
-            {
-                DataGridViewRow row = dgvSach.Rows[e.RowIndex];
-                txtMaSach.Text = row.Cells["MaSach"].Value.ToString();
-                txtTenSach.Text = row.Cells["TenSach"].Value.ToString();
-                txtTacGia.Text = row.Cells["TacGia"].Value?.ToString();
-                txtNamXB.Text = row.Cells["NamXuatBan"].Value?.ToString();
-                txtSoLuong.Text = row.Cells["SoLuong"].Value?.ToString();
-
-                if (row.Cells["MaTheLoai"].Value != null)
-                    cboTheLoai.SelectedValue = row.Cells["MaTheLoai"].Value.ToString();
-
-                txtMaSach.ReadOnly = true; // Khóa ô Mã sách khi đang chọn sửa/xóa
             }
-        }
-
-        // Xử lý nút Thêm
-        private void BtnThem_Click(object sender, EventArgs e)
-        {
-            SachDTO s = LayDuLieuTuForm();
-            var res = busSach.Them(s);
-            MessageBox.Show(res.Message, "Thông báo", MessageBoxButtons.OK, res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-            if (res.Success)
+            catch (Exception ex)
             {
-                XoaForm();
-                LoadData();
+                MessageBox.Show("Lỗi mở màn hình Mượn Trả: " + ex.Message);
             }
-        }
-
-        // Xử lý nút Sửa
-        private void BtnSua_Click(object sender, EventArgs e)
-        {
-            SachDTO s = LayDuLieuTuForm();
-            var res = busSach.Sua(s);
-            MessageBox.Show(res.Message, "Thông báo", MessageBoxButtons.OK, res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-            if (res.Success)
-            {
-                XoaForm();
-                LoadData();
-            }
-        }
-
-        // Xử lý nút Xóa
-        private void BtnXoa_Click(object sender, EventArgs e)
-        {
-            string ma = txtMaSach.Text.Trim();
-            if (string.IsNullOrEmpty(ma))
-            {
-                MessageBox.Show("Vui lòng chọn cuốn sách cần xóa trên bảng!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (MessageBox.Show($"Bạn có chắc chắn muốn xóa sách có mã '{ma}' không?", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                var res = busSach.Xoa(ma);
-                MessageBox.Show(res.Message, "Thông báo", MessageBoxButtons.OK, res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-                if (res.Success)
-                {
-                    XoaForm();
-                    LoadData();
-                }
-            }
-        }
-
-        // Xóa trắng các ô nhập
-        private void XoaForm()
-        {
-            txtMaSach.Text = "";
-            txtTenSach.Text = "";
-            txtTacGia.Text = "";
-            txtNamXB.Text = "";
-            txtSoLuong.Text = "";
-            txtTimKiem.Text = "";
-            txtMaSach.ReadOnly = false;
-        }
-
-        // Đóng gói dữ liệu từ giao diện vào đối tượng DTO
-        private SachDTO LayDuLieuTuForm()
-        {
-            return new SachDTO
-            {
-                MaSach = txtMaSach.Text.Trim(),
-                TenSach = txtTenSach.Text.Trim(),
-                MaTheLoai = cboTheLoai.SelectedValue?.ToString(),
-                MaNXB = "NXB01",
-                TacGia = txtTacGia.Text.Trim(),
-                NamXuatBan = int.TryParse(txtNamXB.Text, out int n) ? n : 2024,
-                SoLuong = int.TryParse(txtSoLuong.Text, out int sl) ? sl : 1
-            };
         }
     }
 }

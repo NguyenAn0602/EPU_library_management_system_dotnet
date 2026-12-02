@@ -94,6 +94,7 @@
   <ItemGroup>
     <Compile Include="BUS\MuonTraBUS.cs" />
     <Compile Include="BUS\NhanVienBUS.cs" />
+    <Compile Include="BUS\NhaXuatBanBUS.cs.cs" />
     <Compile Include="BUS\SachBUS.cs" />
     <Compile Include="BUS\TaiKhoanBUS.cs" />
     <Compile Include="BUS\TheLoaiBUS.cs" />
