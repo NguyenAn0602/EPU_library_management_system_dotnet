@@ -36,7 +36,7 @@ namespace QuanLyThuVien.GUI
             {
                 this.Hide();
                 frmBaoCaoThongKe frm = new frmBaoCaoThongKe();
-                frm.Show();
+                frm.ShowDialog();
             };
             this.Controls.Add(btnManHinh9);
             btnManHinh9.BringToFront();

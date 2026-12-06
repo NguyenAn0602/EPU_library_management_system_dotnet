@@ -33,7 +33,7 @@ namespace QuanLyThuVien.GUI
             {
                 this.Hide();
                 frmXuLyViPham frm = new frmXuLyViPham();
-                frm.Show();
+                frm.ShowDialog();
             };
             this.Controls.Add(btnManHinh8);
             btnManHinh8.BringToFront();
