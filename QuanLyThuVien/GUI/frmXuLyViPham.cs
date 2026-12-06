@@ -1,7 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
-using System.Globalization;
 using System.Windows.Forms;
 using QuanLyThuVien.BUS;
 using QuanLyThuVien.DTO;
@@ -10,223 +10,208 @@ namespace QuanLyThuVien.GUI
 {
     public partial class frmXuLyViPham : Form
     {
-        private readonly ViPhamBUS bus =
-            new ViPhamBUS();
-
+        private readonly ViPhamBUS bus = new ViPhamBUS();
         private string maDangChon = "";
         private bool dangNapDuLieu = false;
 
-        // Constructor
+        // Biến lưu kích thước gốc để tự động co giãn
+        private Size kichThuocFormGoc;
+        private readonly Dictionary<Control, Rectangle> viTriGoc = new Dictionary<Control, Rectangle>();
+        private Button btnManHinh9;
+
         public frmXuLyViPham()
         {
             InitializeComponent();
 
-            // Tao nut chuyen sang man hinh 9 (Bao cao thong ke)
-            Button btnManHinh9 = new Button();
+            this.FormClosed += (s, e) => Application.Exit();
+
+            // Tạo nút chuyển sang Form 9
+            btnManHinh9 = new Button();
             btnManHinh9.Text = "Báo cáo thống kê >>";
-            btnManHinh9.Size = new System.Drawing.Size(155, 32);
-            btnManHinh9.Location = new System.Drawing.Point(685, 15);
+            btnManHinh9.Size = new Size(155, 32);
+            btnManHinh9.Location = new Point(
+                this.ClientSize.Width - btnManHinh9.Width - 25,
+                this.ClientSize.Height - btnManHinh9.Height - 12);
             btnManHinh9.Click += (s, e) =>
             {
                 this.Hide();
                 frmBaoCaoThongKe frm = new frmBaoCaoThongKe();
-                frm.FormClosed += (s2, e2) => this.Show();
                 frm.Show();
             };
             this.Controls.Add(btnManHinh9);
+            btnManHinh9.BringToFront();
 
-            // Gan su kien khi mo Form (thieu dong nay se mat toan bo du lieu)
-            Load -= frmXuLyViPham_Load;
             Load += frmXuLyViPham_Load;
-
-            cboMaPhieu.SelectedIndexChanged -= cboMaPhieu_SelectedIndexChanged;
             cboMaPhieu.SelectedIndexChanged += cboMaPhieu_SelectedIndexChanged;
-
-            btnTinhPhat.Click -= btnTinhPhat_Click;
+            cboLoaiViPham.SelectedIndexChanged += cboLoaiViPham_SelectedIndexChanged;
             btnTinhPhat.Click += btnTinhPhat_Click;
-
-            btnThem.Click -= btnThem_Click;
             btnThem.Click += btnThem_Click;
-
-            btnSua.Click -= btnSua_Click;
             btnSua.Click += btnSua_Click;
-
-            btnDaDong.Click -= btnDaDong_Click;
             btnDaDong.Click += btnDaDong_Click;
-
-            btnLamMoi.Click -= btnLamMoi_Click;
             btnLamMoi.Click += btnLamMoi_Click;
-
-            btnTimKiem.Click -= btnTimKiem_Click;
             btnTimKiem.Click += btnTimKiem_Click;
-
-            dgvViPham.CellClick -= dgvViPham_CellClick;
             dgvViPham.CellClick += dgvViPham_CellClick;
         }
 
-        // 1. Form Load
-        private void frmXuLyViPham_Load(
-            object sender, EventArgs e)
+        private void LuuTrangThaiGoc()
         {
-            try
+            kichThuocFormGoc = this.ClientSize;
+            viTriGoc.Clear();
+            LuuControlDeQuy(this);
+        }
+
+        private void LuuControlDeQuy(Control parent)
+        {
+            foreach (Control c in parent.Controls)
             {
-                dangNapDuLieu = true;
-
-                // ComboBox loai vi pham
-                cboLoaiViPham.Items.Clear();
-
-                cboLoaiViPham.Items.AddRange(
-                    new object[]
-                    {
-                        "Quá hạn",
-                        "Mất sách",
-                        "Hư hỏng"
-                    });
-
-                cboLoaiViPham.DropDownStyle =
-                    ComboBoxStyle.DropDownList;
-
-                cboLoaiViPham.SelectedIndex = 0;
-
-                // Cac ComboBox khac
-                cboMaPhieu.DropDownStyle =
-                    ComboBoxStyle.DropDownList;
-
-                cboMaSach.DropDownStyle =
-                    ComboBoxStyle.DropDownList;
-
-                cboMaNV.DropDownStyle =
-                    ComboBoxStyle.DropDownList;
-
-                // Nap phieu muon
-                cboMaPhieu.DisplayMember = "HienThi";
-                cboMaPhieu.ValueMember = "MaPhieu";
-                cboMaPhieu.DataSource =
-                    bus.LayPhieuMuon();
-
-                // Nap nhan vien
-                cboMaNV.DisplayMember = "HienThi";
-                cboMaNV.ValueMember = "MaNV";
-                cboMaNV.DataSource =
-                    bus.LayNhanVien();
-
-                // Cai dat DataGridView
-                dgvViPham.ReadOnly = true;
-
-                dgvViPham.AllowUserToAddRows = false;
-
-                dgvViPham.MultiSelect = false;
-
-                dgvViPham.SelectionMode =
-                    DataGridViewSelectionMode.FullRowSelect;
-
-                dgvViPham.AutoGenerateColumns = true;
-
-                dgvViPham.AutoSizeColumnsMode =
-                    DataGridViewAutoSizeColumnsMode.Fill;
-
-                // TextBox chi doc
-                txtMaViPham.ReadOnly = true;
-                txtSoNgayQuaHan.ReadOnly = true;
-                txtTrangThaiThanhToan.ReadOnly = true;
-                txtNgayThanhToan.ReadOnly = true;
-
-                dangNapDuLieu = false;
-
-                NapSachTheoPhieu();
-                TaiDanhSach();
-                LamMoiNhap();
-            }
-            catch (Exception ex)
-            {
-                dangNapDuLieu = false;
-
-                MessageBox.Show(
-                    "Loi tai Form: " + ex.Message);
+                if (c == btnManHinh9) continue;
+                viTriGoc[c] = new Rectangle(c.Location, c.Size);
+                if (c.HasChildren)
+                    LuuControlDeQuy(c);
             }
         }
 
-        // 2. Lay ma tu ComboBox
-        private string GiaTriChon(ComboBox cbo)
+        private void CoGianGiaoDien()
         {
-            if (cbo.SelectedValue == null)
-                return "";
+            if (kichThuocFormGoc.Width == 0 || kichThuocFormGoc.Height == 0) return;
 
-            if (cbo.SelectedValue is DataRowView)
-                return "";
+            float tyLeX = (float)this.ClientSize.Width / kichThuocFormGoc.Width;
+            float tyLeY = (float)this.ClientSize.Height / kichThuocFormGoc.Height;
+            int lePhai = 25;
 
-            return Convert.ToString(cbo.SelectedValue);
-        }
-
-        // 3. Nap sach theo phieu muon
-        private void NapSachTheoPhieu()
-        {
-            string maPhieu =
-                GiaTriChon(cboMaPhieu);
-
-            cboMaSach.DataSource = null;
-
-            if (string.IsNullOrEmpty(maPhieu))
-                return;
-
-            DataTable dt =
-                bus.LaySachTheoPhieu(maPhieu);
-
-            cboMaSach.DisplayMember = "HienThi";
-            cboMaSach.ValueMember = "MaSach";
-            cboMaSach.DataSource = dt;
-        }
-
-        // 4. Thay doi phieu muon
-        private void cboMaPhieu_SelectedIndexChanged(
-            object sender, EventArgs e)
-        {
-            if (dangNapDuLieu)
-                return;
-
-            try
+            this.SuspendLayout();
+            foreach (var item in viTriGoc)
             {
-                NapSachTheoPhieu();
+                Control c = item.Key;
+                Rectangle rect = item.Value;
 
-                string maPhieu =
-                    GiaTriChon(cboMaPhieu);
+                int newX = (int)Math.Round(rect.X * tyLeX);
+                int newY = (int)Math.Round(rect.Y * tyLeY);
+                int newW = (int)Math.Round(rect.Width * tyLeX);
+                int newH = (int)Math.Round(rect.Height * tyLeY);
 
-                if (!string.IsNullOrEmpty(maPhieu))
+                if (c is GroupBox)
                 {
-                    int soNgay =
-                        bus.TinhSoNgayQuaHan(maPhieu);
-
-                    txtSoNgayQuaHan.Text =
-                        soNgay.ToString();
-
-                    if (cboLoaiViPham.Text == "Quá hạn")
-                    {
-                        decimal tienPhat =
-                            soNgay *
-                            ViPhamBUS.MucPhatQuaHanMoiNgay;
-
-                        txtTienPhat.Text =
-                            tienPhat.ToString("0.##");
-                    }
+                    c.Location = new Point(newX, newY);
+                    c.Size = new Size(this.ClientSize.Width - newX - lePhai, newH);
+                }
+                else if (c is DataGridView)
+                {
+                    c.Location = new Point(newX, newY);
+                    int chieuCaoBang = this.ClientSize.Height - newY - 55;
+                    c.Size = new Size(this.ClientSize.Width - newX - lePhai, Math.Max(100, chieuCaoBang));
+                }
+                else if (c is TextBox || c is ComboBox)
+                {
+                    c.Location = new Point(newX, newY);
+                    c.Width = newW;
+                }
+                else if (c is Label)
+                {
+                    c.Location = new Point(newX, newY);
                 }
                 else
                 {
-                    txtSoNgayQuaHan.Text = "0";
+                    c.Bounds = new Rectangle(newX, newY, newW, newH);
                 }
             }
-            catch (Exception ex)
+
+            if (btnManHinh9 != null)
             {
-                MessageBox.Show(
-                    "Loi nap sach: " + ex.Message);
+                btnManHinh9.Location = new Point(
+                    this.ClientSize.Width - btnManHinh9.Width - lePhai,
+                    this.ClientSize.Height - btnManHinh9.Height - 12);
+            }
+            this.ResumeLayout();
+        }
+
+        private void frmXuLyViPham_Load(object sender, EventArgs e)
+        {
+            LuuTrangThaiGoc();
+            CoGianGiaoDien();
+            this.Resize += (s, ev) => CoGianGiaoDien();
+
+            dangNapDuLieu = true;
+
+            cboLoaiViPham.Items.Clear();
+            cboLoaiViPham.Items.AddRange(new object[] { "Quá hạn", "Mất sách", "Hư hỏng" });
+            cboLoaiViPham.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboLoaiViPham.SelectedIndex = 0;
+
+            cboMaPhieu.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMaSach.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboMaNV.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            cboMaPhieu.DisplayMember = "HienThi";
+            cboMaPhieu.ValueMember = "MaPhieu";
+            cboMaPhieu.DataSource = bus.LayPhieuMuon();
+
+            cboMaNV.DisplayMember = "HienThi";
+            cboMaNV.ValueMember = "MaNV";
+            cboMaNV.DataSource = bus.LayNhanVien();
+
+            dgvViPham.ReadOnly = true;
+            dgvViPham.AllowUserToAddRows = false;
+            dgvViPham.MultiSelect = false;
+            dgvViPham.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvViPham.AutoGenerateColumns = true;
+            dgvViPham.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            txtMaViPham.ReadOnly = true;
+            txtSoNgayQuaHan.ReadOnly = true;
+            txtTrangThaiThanhToan.ReadOnly = true;
+            txtNgayThanhToan.ReadOnly = true;
+
+            dangNapDuLieu = false;
+
+            NapSachTheoPhieu();
+            TaiDanhSach();
+            LamMoiNhap();
+        }
+
+        private string GiaTriChon(ComboBox cbo)
+        {
+            if (cbo.SelectedValue == null || cbo.SelectedValue is DataRowView)
+                return "";
+            return Convert.ToString(cbo.SelectedValue);
+        }
+
+        private void NapSachTheoPhieu()
+        {
+            string maPhieu = GiaTriChon(cboMaPhieu);
+            cboMaSach.DataSource = null;
+
+            if (!string.IsNullOrEmpty(maPhieu))
+            {
+                cboMaSach.DisplayMember = "HienThi";
+                cboMaSach.ValueMember = "MaSach";
+                cboMaSach.DataSource = bus.LaySachTheoPhieu(maPhieu);
             }
         }
 
-        // 4b. Thay doi loai vi pham
-        private void cboLoaiViPham_SelectedIndexChanged(
-            object sender, EventArgs e)
+        private void cboMaPhieu_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (dangNapDuLieu)
-                return;
+            if (dangNapDuLieu) return;
+
+            NapSachTheoPhieu();
+            string maPhieu = GiaTriChon(cboMaPhieu);
+
+            if (!string.IsNullOrEmpty(maPhieu))
+            {
+                int soNgay = bus.TinhSoNgayQuaHan(maPhieu);
+                txtSoNgayQuaHan.Text = soNgay.ToString();
+
+                if (cboLoaiViPham.Text == "Quá hạn")
+                {
+                    decimal tienPhat = soNgay * ViPhamBUS.MucPhatQuaHanMoiNgay;
+                    txtTienPhat.Text = tienPhat.ToString("0.##");
+                }
+            }
+        }
+
+        private void cboLoaiViPham_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (dangNapDuLieu) return;
 
             if (cboLoaiViPham.Text == "Quá hạn")
             {
@@ -241,11 +226,9 @@ namespace QuanLyThuVien.GUI
             }
         }
 
-        // 5. Tai danh sach vi pham
         private void TaiDanhSach(string tuKhoa = "")
         {
-            dgvViPham.DataSource =
-                bus.LayDanhSach(tuKhoa);
+            dgvViPham.DataSource = bus.LayDanhSach(tuKhoa);
 
             DoiTenCot("MaViPham", "Mã vi phạm");
             DoiTenCot("MaPhieu", "Mã phiếu");
@@ -258,51 +241,29 @@ namespace QuanLyThuVien.GUI
             DoiTenCot("SoNgayQuaHan", "Ngày quá hạn");
             DoiTenCot("TienPhat", "Tiền phạt");
             DoiTenCot("NgayLap", "Ngày lập");
-            DoiTenCot(
-                "TrangThaiThanhToan",
-                "Thanh toán");
+            DoiTenCot("TrangThaiThanhToan", "Thanh toán");
+            DoiTenCot("NgayThanhToan", "Ngày thanh toán");
 
-            DoiTenCot(
-                "NgayThanhToan",
-                "Ngày thanh toán");
-
-            // To mau trang thai thanh toan
             foreach (DataGridViewRow row in dgvViPham.Rows)
             {
-                string tt =
-                    GiaTriDong(row, "TrangThaiThanhToan");
-
-                if (tt == "Đã thanh toán")
-                {
-                    row.DefaultCellStyle.BackColor =
-                        Color.FromArgb(212, 239, 223);
-                }
-                else
-                {
-                    row.DefaultCellStyle.BackColor =
-                        Color.FromArgb(250, 219, 216);
-                }
+                string tt = GiaTriDong(row, "TrangThaiThanhToan");
+                row.DefaultCellStyle.BackColor = (tt == "Đã thanh toán")
+                    ? Color.FromArgb(212, 239, 223)
+                    : Color.FromArgb(250, 219, 216);
             }
 
             dgvViPham.ClearSelection();
         }
 
-        // 6. Doi tieu de cot
-        private void DoiTenCot(
-            string tenCot, string tieuDe)
+        private void DoiTenCot(string tenCot, string tieuDe)
         {
             if (dgvViPham.Columns.Contains(tenCot))
-            {
-                dgvViPham.Columns[tenCot].HeaderText =
-                    tieuDe;
-            }
+                dgvViPham.Columns[tenCot].HeaderText = tieuDe;
         }
 
-        // 7. Lam moi thong tin nhap
         private void LamMoiNhap()
         {
             dangNapDuLieu = true;
-
             maDangChon = "";
 
             cboMaPhieu.Enabled = true;
@@ -310,426 +271,146 @@ namespace QuanLyThuVien.GUI
             btnSua.Enabled = true;
             btnDaDong.Enabled = true;
 
-            if (cboMaPhieu.Items.Count > 0)
-            {
-                cboMaPhieu.SelectedIndex = 0;
-            }
-            else
-            {
-                cboMaPhieu.SelectedIndex = -1;
-            }
-
-            if (cboLoaiViPham.Items.Count > 0)
-                cboLoaiViPham.SelectedIndex = 0;
-
-            if (cboMaNV.Items.Count > 0)
-                cboMaNV.SelectedIndex = 0;
+            if (cboMaPhieu.Items.Count > 0) cboMaPhieu.SelectedIndex = 0;
+            if (cboLoaiViPham.Items.Count > 0) cboLoaiViPham.SelectedIndex = 0;
+            if (cboMaNV.Items.Count > 0) cboMaNV.SelectedIndex = 0;
 
             txtTienPhat.ReadOnly = true;
             txtTienPhat.Text = "0";
             txtMoTa.Clear();
-
-            txtTrangThaiThanhToan.Text =
-                "Chưa thanh toán";
-
+            txtTrangThaiThanhToan.Text = "Chưa thanh toán";
             txtNgayThanhToan.Clear();
 
             dangNapDuLieu = false;
 
             NapSachTheoPhieu();
-
-            // Tao ma vi pham
             txtMaViPham.Text = bus.TaoMaMoi();
 
-            string maPhieu =
-                GiaTriChon(cboMaPhieu);
-
+            string maPhieu = GiaTriChon(cboMaPhieu);
             if (!string.IsNullOrEmpty(maPhieu))
             {
-                int soNgay =
-                    bus.TinhSoNgayQuaHan(maPhieu);
-
-                txtSoNgayQuaHan.Text =
-                    soNgay.ToString();
-
-                decimal tienPhat =
-                    soNgay *
-                    ViPhamBUS.MucPhatQuaHanMoiNgay;
-
-                txtTienPhat.Text =
-                    tienPhat.ToString("0.##");
-            }
-            else
-            {
-                txtSoNgayQuaHan.Text = "0";
+                int soNgay = bus.TinhSoNgayQuaHan(maPhieu);
+                txtSoNgayQuaHan.Text = soNgay.ToString();
+                txtTienPhat.Text = (soNgay * ViPhamBUS.MucPhatQuaHanMoiNgay).ToString("0.##");
             }
 
             dgvViPham.ClearSelection();
         }
 
-        // 8. Lay thong tin tu giao dien
         private ViPhamDTO LayDuLieu()
         {
-            int soNgay;
-            decimal tienPhat;
-
-            if (!int.TryParse(
-                txtSoNgayQuaHan.Text, out soNgay))
+            return new ViPhamDTO
             {
-                throw new Exception(
-                    "So ngay qua han khong hop le!");
-            }
-
-            if (!decimal.TryParse(
-                txtTienPhat.Text,
-                NumberStyles.Number,
-                CultureInfo.CurrentCulture,
-                out tienPhat))
-            {
-                throw new Exception(
-                    "Tien phat phai la so!");
-            }
-
-            ViPhamDTO vp = new ViPhamDTO();
-
-            vp.MaViPham =
-                txtMaViPham.Text.Trim();
-
-            vp.MaPhieu =
-                GiaTriChon(cboMaPhieu);
-
-            vp.MaSach =
-                GiaTriChon(cboMaSach);
-
-            vp.MaNV =
-                GiaTriChon(cboMaNV);
-
-            vp.LoaiViPham =
-                cboLoaiViPham.Text;
-
-            vp.MoTa =
-                txtMoTa.Text.Trim();
-
-            vp.SoNgayQuaHan = soNgay;
-
-            vp.TienPhat = tienPhat;
-
-            return vp;
+                MaViPham = txtMaViPham.Text.Trim(),
+                MaPhieu = GiaTriChon(cboMaPhieu),
+                MaSach = GiaTriChon(cboMaSach),
+                MaNV = GiaTriChon(cboMaNV),
+                LoaiViPham = cboLoaiViPham.Text,
+                MoTa = txtMoTa.Text.Trim(),
+                SoNgayQuaHan = int.Parse(txtSoNgayQuaHan.Text),
+                TienPhat = decimal.Parse(txtTienPhat.Text)
+            };
         }
 
-        // 9. Nut Tinh phat
-        private void btnTinhPhat_Click(
-            object sender, EventArgs e)
+        private void btnTinhPhat_Click(object sender, EventArgs e)
         {
-            try
-            {
-                if (cboLoaiViPham.Text != "Quá hạn")
-                {
-                    MessageBox.Show(
-                        "Muc phat mat/hong sach phai " +
-                        "nhap theo quy dinh cua nhom.");
-
-                    return;
-                }
-
-                string maPhieu =
-                    GiaTriChon(cboMaPhieu);
-
-                if (string.IsNullOrEmpty(maPhieu))
-                {
-                    MessageBox.Show(
-                        "Vui long chon phieu muon!");
-                    return;
-                }
-
-                int soNgay =
-                    bus.TinhSoNgayQuaHan(maPhieu);
-
-                txtSoNgayQuaHan.Text =
-                    soNgay.ToString();
-
-                decimal tienPhat =
-                    soNgay *
-                    ViPhamBUS.MucPhatQuaHanMoiNgay;
-
-                txtTienPhat.Text =
-                    tienPhat.ToString("0.##");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Loi tinh phat: " + ex.Message);
-            }
+            string maPhieu = GiaTriChon(cboMaPhieu);
+            int soNgay = bus.TinhSoNgayQuaHan(maPhieu);
+            txtSoNgayQuaHan.Text = soNgay.ToString();
+            txtTienPhat.Text = (soNgay * ViPhamBUS.MucPhatQuaHanMoiNgay).ToString("0.##");
         }
 
-        // 10. Nut Them
-        private void btnThem_Click(
-            object sender, EventArgs e)
+        private void btnThem_Click(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(maDangChon))
+            ViPhamDTO vp = LayDuLieu();
+            if (bus.Them(vp))
             {
-                MessageBox.Show(
-                    "Hay nhan Lam moi truoc khi them!");
-                return;
-            }
-
-            try
-            {
-                ViPhamDTO vp = LayDuLieu();
-
-                if (bus.Them(vp))
-                {
-                    MessageBox.Show(
-                        "Them vi pham thanh cong!");
-
-                    TaiDanhSach();
-                    LamMoiNhap();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Loi them vi pham: " + ex.Message);
-            }
-        }
-
-        // 11. Nut Sua
-        private void btnSua_Click(
-            object sender, EventArgs e)
-        {
-            if (string.IsNullOrEmpty(maDangChon))
-            {
-                MessageBox.Show(
-                    "Vui long chon vi pham can sua!");
-                return;
-            }
-
-            if (txtTrangThaiThanhToan.Text ==
-                "Đã thanh toán")
-            {
-                MessageBox.Show(
-                    "Vi pham da thanh toan " +
-                    "khong duoc sua!");
-                return;
-            }
-
-            try
-            {
-                ViPhamDTO vp = LayDuLieu();
-
-                vp.MaViPham = maDangChon;
-
-                if (bus.Sua(vp))
-                {
-                    MessageBox.Show(
-                        "Sua vi pham thanh cong!");
-
-                    TaiDanhSach();
-                    LamMoiNhap();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Khong co thay doi hoac " +
-                        "vi pham da thanh toan!");
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Loi sua vi pham: " + ex.Message);
-            }
-        }
-
-        // 12. Nut Da dong tien
-        private void btnDaDong_Click(
-            object sender, EventArgs e)
-        {
-            if (string.IsNullOrEmpty(maDangChon))
-            {
-                MessageBox.Show(
-                    "Vui long chon vi pham!");
-                return;
-            }
-
-            DialogResult result = MessageBox.Show(
-                "Xac nhan da thu tien phat?",
-                "Xac nhan thanh toan",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
-
-            if (result != DialogResult.Yes)
-                return;
-
-            try
-            {
-                if (bus.XacNhanThanhToan(maDangChon))
-                {
-                    MessageBox.Show(
-                        "Da thanh toan thanh cong!");
-
-                    TaiDanhSach();
-                    LamMoiNhap();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        "Vi pham da thanh toan " +
-                        "hoac khong ton tai!");
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Loi thanh toan: " + ex.Message);
-            }
-        }
-
-        // 13. Nut Lam moi
-        private void btnLamMoi_Click(
-            object sender, EventArgs e)
-        {
-            try
-            {
-                txtTimKiem.Clear();
-
+                MessageBox.Show("Thêm vi phạm thành công!");
                 TaiDanhSach();
                 LamMoiNhap();
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Loi lam moi: " + ex.Message);
-            }
         }
 
-        // 14. Nut Tim kiem
-        private void btnTimKiem_Click(
-            object sender, EventArgs e)
+        private void btnSua_Click(object sender, EventArgs e)
         {
-            try
-            {
-                string tuKhoa =
-                    txtTimKiem.Text.Trim();
+            ViPhamDTO vp = LayDuLieu();
+            vp.MaViPham = maDangChon;
 
-                TaiDanhSach(tuKhoa);
-            }
-            catch (Exception ex)
+            if (bus.Sua(vp))
             {
-                MessageBox.Show(
-                    "Loi tim kiem: " + ex.Message);
+                MessageBox.Show("Sửa vi phạm thành công!");
+                TaiDanhSach();
+                LamMoiNhap();
             }
         }
 
-        // 15. Ham doc gia tri DataGridView
-        private string GiaTriDong(
-            DataGridViewRow row,
-            string tenCot)
+        private void btnDaDong_Click(object sender, EventArgs e)
         {
-            object value =
-                row.Cells[tenCot].Value;
+            DialogResult result = MessageBox.Show(
+                "Xác nhận đã thu tiền phạt?",
+                "Xác nhận thanh toán",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
 
-            if (value == null ||
-                value == DBNull.Value)
+            if (result == DialogResult.Yes && bus.XacNhanThanhToan(maDangChon))
             {
-                return "";
+                MessageBox.Show("Đã thanh toán thành công!");
+                TaiDanhSach();
+                LamMoiNhap();
             }
-
-            return Convert.ToString(value);
         }
 
-        // 16. Chon dong trong DataGridView
-        private void dgvViPham_CellClick(
-            object sender,
-            DataGridViewCellEventArgs e)
+        private void btnLamMoi_Click(object sender, EventArgs e)
         {
-            if (e.RowIndex < 0)
-                return;
-
-            try
-            {
-                DataGridViewRow row =
-                    dgvViPham.Rows[e.RowIndex];
-
-                dangNapDuLieu = true;
-
-                maDangChon =
-                    GiaTriDong(row, "MaViPham");
-
-                txtMaViPham.Text = maDangChon;
-
-                cboMaPhieu.SelectedValue =
-                    GiaTriDong(row, "MaPhieu");
-
-                dangNapDuLieu = false;
-
-                // Nap sach cua phieu dang chon
-                NapSachTheoPhieu();
-
-                cboMaSach.SelectedValue =
-                    GiaTriDong(row, "MaSach");
-
-                int maNVChon;
-                if (int.TryParse(
-                    GiaTriDong(row, "MaNV"),
-                    out maNVChon))
-                {
-                    cboMaNV.SelectedValue = maNVChon;
-                }
-
-                cboLoaiViPham.SelectedItem =
-                    GiaTriDong(row, "LoaiViPham");
-
-                txtMoTa.Text =
-                    GiaTriDong(row, "MoTa");
-
-                txtSoNgayQuaHan.Text =
-                    GiaTriDong(row, "SoNgayQuaHan");
-
-                decimal tienPhat =
-                    Convert.ToDecimal(
-                        row.Cells["TienPhat"].Value);
-
-                txtTienPhat.Text =
-                    tienPhat.ToString("0.##");
-
-                txtTrangThaiThanhToan.Text =
-                    GiaTriDong(
-                        row,
-                        "TrangThaiThanhToan");
-
-                txtNgayThanhToan.Text =
-                    GiaTriDong(
-                        row,
-                        "NgayThanhToan");
-
-                // Khong cho thay doi phieu/sach khi sua
-                cboMaPhieu.Enabled = false;
-                cboMaSach.Enabled = false;
-
-                // Khoa nut Sua & Da dong neu da thanh toan
-                bool chuaThanhToan =
-                    txtTrangThaiThanhToan.Text != "Đã thanh toán";
-
-                btnSua.Enabled = chuaThanhToan;
-                btnDaDong.Enabled = chuaThanhToan;
-                txtTienPhat.ReadOnly =
-                    !chuaThanhToan || cboLoaiViPham.Text == "Quá hạn";
-            }
-            catch (Exception ex)
-            {
-                dangNapDuLieu = false;
-
-                MessageBox.Show(
-                    "Loi chon dong: " + ex.Message);
-            }
+            txtTimKiem.Clear();
+            TaiDanhSach();
+            LamMoiNhap();
         }
 
-        // 17. GIU NGUYEN HAM LABEL2 CUA BAN
-        private void label2_Click(
-            object sender, EventArgs e)
+        private void btnTimKiem_Click(object sender, EventArgs e)
         {
-
+            TaiDanhSach(txtTimKiem.Text.Trim());
         }
+
+        private string GiaTriDong(DataGridViewRow row, string tenCot)
+        {
+            object value = row.Cells[tenCot].Value;
+            return (value == null || value == DBNull.Value) ? "" : Convert.ToString(value);
+        }
+
+        private void dgvViPham_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+
+            DataGridViewRow row = dgvViPham.Rows[e.RowIndex];
+            dangNapDuLieu = true;
+
+            maDangChon = GiaTriDong(row, "MaViPham");
+            txtMaViPham.Text = maDangChon;
+            cboMaPhieu.SelectedValue = GiaTriDong(row, "MaPhieu");
+
+            dangNapDuLieu = false;
+
+            NapSachTheoPhieu();
+            cboMaSach.SelectedValue = GiaTriDong(row, "MaSach");
+            cboMaNV.SelectedValue = int.Parse(GiaTriDong(row, "MaNV"));
+            cboLoaiViPham.SelectedItem = GiaTriDong(row, "LoaiViPham");
+            txtMoTa.Text = GiaTriDong(row, "MoTa");
+            txtSoNgayQuaHan.Text = GiaTriDong(row, "SoNgayQuaHan");
+            txtTienPhat.Text = Convert.ToDecimal(row.Cells["TienPhat"].Value).ToString("0.##");
+            txtTrangThaiThanhToan.Text = GiaTriDong(row, "TrangThaiThanhToan");
+            txtNgayThanhToan.Text = GiaTriDong(row, "NgayThanhToan");
+
+            cboMaPhieu.Enabled = false;
+            cboMaSach.Enabled = false;
+
+            bool chuaThanhToan = txtTrangThaiThanhToan.Text != "Đã thanh toán";
+            btnSua.Enabled = chuaThanhToan;
+            btnDaDong.Enabled = chuaThanhToan;
+            txtTienPhat.ReadOnly = !chuaThanhToan || cboLoaiViPham.Text == "Quá hạn";
+        }
+
+        private void label2_Click(object sender, EventArgs e) { }
+        private void grpThongTinViPham_Enter(object sender, EventArgs e) { }
     }
 }

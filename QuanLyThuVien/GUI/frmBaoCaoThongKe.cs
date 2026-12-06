@@ -1,5 +1,6 @@
-﻿
-using System;
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 using QuanLyThuVien.BUS;
 using QuanLyThuVien.DTO;
@@ -8,218 +9,151 @@ namespace QuanLyThuVien.GUI
 {
     public partial class frmBaoCaoThongKe : Form
     {
-        // Khai bao lop BUS
-        private readonly ThongKeBUS bus =
-            new ThongKeBUS();
+        private readonly ThongKeBUS bus = new ThongKeBUS();
 
-        // Constructor
+        // Biến lưu kích thước gốc để tự động co giãn
+        private Size kichThuocFormGoc;
+        private readonly Dictionary<Control, Rectangle> viTriGoc = new Dictionary<Control, Rectangle>();
+
         public frmBaoCaoThongKe()
         {
             InitializeComponent();
 
-            // Gan su kien Form Load
-            this.Load -= frmBaoCaoThongKe_Load;
-            this.Load += frmBaoCaoThongKe_Load;
+            this.FormClosed += (s, e) => Application.Exit();
 
-            // Gan su kien Button Lam moi
-            btnThongKe.Click -= btnThongKe_Click;
+            this.Load += frmBaoCaoThongKe_Load;
             btnThongKe.Click += btnThongKe_Click;
         }
 
-        // 1. HAM FORM LOAD
-        // Giu nguyen ham cua ban
-        private void frmBaoCaoThongKe_Load(
-            object sender, EventArgs e)
+        private void LuuTrangThaiGoc()
         {
-            // Cai dat DataGridView
-            CaiDatBang();
+            kichThuocFormGoc = this.ClientSize;
+            viTriGoc.Clear();
+            LuuControlDeQuy(this);
+        }
 
-            // Tai du lieu thong ke
+        private void LuuControlDeQuy(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                viTriGoc[c] = new Rectangle(c.Location, c.Size);
+                if (c.HasChildren)
+                    LuuControlDeQuy(c);
+            }
+        }
+
+        private void CoGianGiaoDien()
+        {
+            if (kichThuocFormGoc.Width == 0 || kichThuocFormGoc.Height == 0) return;
+
+            float tyLeX = (float)this.ClientSize.Width / kichThuocFormGoc.Width;
+            float tyLeY = (float)this.ClientSize.Height / kichThuocFormGoc.Height;
+            int lePhai = 25;
+
+            this.SuspendLayout();
+            foreach (var item in viTriGoc)
+            {
+                Control c = item.Key;
+                Rectangle rect = item.Value;
+
+                int newX = (int)Math.Round(rect.X * tyLeX);
+                int newY = (int)Math.Round(rect.Y * tyLeY);
+                int newW = (int)Math.Round(rect.Width * tyLeX);
+                int newH = (int)Math.Round(rect.Height * tyLeY);
+
+                if (c == dgvQuaHan)
+                {
+                    c.Location = new Point(newX, newY);
+                    c.Size = new Size(this.ClientSize.Width - newX - lePhai, newH);
+                }
+                else if (c is Label)
+                {
+                    c.Location = new Point(newX, newY);
+                }
+                else
+                {
+                    c.Bounds = new Rectangle(newX, newY, newW, newH);
+                }
+            }
+            this.ResumeLayout();
+        }
+
+        private void frmBaoCaoThongKe_Load(object sender, EventArgs e)
+        {
+            LuuTrangThaiGoc();
+            CoGianGiaoDien();
+            this.Resize += (s, ev) => CoGianGiaoDien();
+
+            CaiDatBang();
             TaiThongKe();
         }
 
-        // 2. CAI DAT DATAGRIDVIEW
         private void CaiDatBang()
         {
-            // Bang Top 5 sach
+            // Bảng Top 5 sách mượn nhiều nhất
             dgvTopSach.ReadOnly = true;
-
             dgvTopSach.AllowUserToAddRows = false;
-
             dgvTopSach.AllowUserToDeleteRows = false;
-
             dgvTopSach.MultiSelect = false;
-
-            dgvTopSach.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-
+            dgvTopSach.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvTopSach.AutoGenerateColumns = true;
-
-            dgvTopSach.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.Fill;
-
+            dgvTopSach.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTopSach.RowHeadersVisible = false;
 
-            // Bang doc gia qua han
+            // Bảng Danh sách độc giả quá hạn
             dgvQuaHan.ReadOnly = true;
-
             dgvQuaHan.AllowUserToAddRows = false;
-
             dgvQuaHan.AllowUserToDeleteRows = false;
-
             dgvQuaHan.MultiSelect = false;
-
-            dgvQuaHan.SelectionMode =
-                DataGridViewSelectionMode.FullRowSelect;
-
+            dgvQuaHan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvQuaHan.AutoGenerateColumns = true;
-
-            dgvQuaHan.AutoSizeColumnsMode =
-                DataGridViewAutoSizeColumnsMode.DisplayedCells;
-
+            dgvQuaHan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvQuaHan.RowHeadersVisible = false;
         }
 
-        // 3. TAI DU LIEU THONG KE
         private void TaiThongKe()
         {
-            try
-            {
-                // Lay 3 so lieu tong quan
-                ThongKeDTO tongQuan =
-                    bus.LayTongQuan();
+            ThongKeDTO tongQuan = bus.LayTongQuan();
+            lblTongLuotMuon.Text = tongQuan.TongSachDaMuon.ToString("N0");
+            lblSoSachQuaHan.Text = tongQuan.SoSachQuaHan.ToString("N0");
+            lblTongTienPhat.Text = tongQuan.TongTienPhatDaThu.ToString("N0") + " VNĐ";
 
-                // Tong so sach da muon
-                lblTongLuotMuon.Text =
-                    tongQuan.TongSachDaMuon.ToString("N0");
+            dgvTopSach.DataSource = bus.LayTopSach();
+            dgvQuaHan.DataSource = bus.LayDocGiaQuaHan();
 
-                // So sach thuoc phieu qua han
-                lblSoSachQuaHan.Text =
-                    tongQuan.SoSachQuaHan.ToString("N0");
+            DoiTenCot(dgvTopSach, "MaSach", "Mã sách");
+            DoiTenCot(dgvTopSach, "TenSach", "Tên sách");
+            DoiTenCot(dgvTopSach, "TongSoLuongMuon", "Số cuốn đã mượn");
 
-                // Tong tien phat da thu
-                lblTongTienPhat.Text =
-                    tongQuan.TongTienPhatDaThu
-                        .ToString("N0") + " VNĐ";
+            DoiTenCot(dgvQuaHan, "MaPhieu", "Mã phiếu");
+            DoiTenCot(dgvQuaHan, "MaDocGia", "Mã độc giả");
+            DoiTenCot(dgvQuaHan, "HoTen", "Họ tên độc giả");
+            DoiTenCot(dgvQuaHan, "TenSach", "Tên sách");
+            DoiTenCot(dgvQuaHan, "SoLuongMuon", "Số lượng mượn");
+            DoiTenCot(dgvQuaHan, "HanTra", "Hạn trả");
+            DoiTenCot(dgvQuaHan, "SoNgayQuaHan", "Số ngày quá hạn");
 
-                // Load bang Top 5 sach
-                dgvTopSach.DataSource =
-                    bus.LayTopSach();
+            if (dgvQuaHan.Columns.Contains("HanTra"))
+                dgvQuaHan.Columns["HanTra"].DefaultCellStyle.Format = "dd/MM/yyyy HH:mm";
 
-                // Load bang doc gia qua han
-                dgvQuaHan.DataSource =
-                    bus.LayDocGiaQuaHan();
+            if (dgvTopSach.Columns.Contains("TongSoLuongMuon"))
+                dgvTopSach.Columns["TongSoLuongMuon"].DefaultCellStyle.Format = "N0";
 
-                // Doi tieu de bang Top Sach
-                DoiTenCot(
-                    dgvTopSach,
-                    "MaSach",
-                    "Mã sách");
-
-                DoiTenCot(
-                    dgvTopSach,
-                    "TenSach",
-                    "Tên sách");
-
-                DoiTenCot(
-                    dgvTopSach,
-                    "TongSoLuongMuon",
-                    "Số cuốn đã mượn");
-
-                // Doi tieu de bang Qua Han
-                DoiTenCot(
-                    dgvQuaHan,
-                    "MaPhieu",
-                    "Mã phiếu");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "MaDocGia",
-                    "Mã độc giả");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "HoTen",
-                    "Họ tên độc giả");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "TenSach",
-                    "Tên sách");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "SoLuongMuon",
-                    "Số lượng mượn");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "HanTra",
-                    "Hạn trả");
-
-                DoiTenCot(
-                    dgvQuaHan,
-                    "SoNgayQuaHan",
-                    "Số ngày quá hạn");
-
-                // Dinh dang cot ngay tra
-                if (dgvQuaHan.Columns.Contains("HanTra"))
-                {
-                    dgvQuaHan.Columns["HanTra"]
-                        .DefaultCellStyle.Format =
-                        "dd/MM/yyyy HH:mm";
-                }
-
-                // Dinh dang cot so luong muon
-                if (dgvTopSach.Columns.Contains(
-                    "TongSoLuongMuon"))
-                {
-                    dgvTopSach.Columns[
-                        "TongSoLuongMuon"]
-                        .DefaultCellStyle.Format = "N0";
-                }
-
-                // Bo chon cac dong
-                dgvTopSach.ClearSelection();
-                dgvQuaHan.ClearSelection();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    "Khong the tai du lieu thong ke!\n"
-                    + ex.Message,
-                    "Loi thong ke",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
+            dgvTopSach.ClearSelection();
+            dgvQuaHan.ClearSelection();
         }
 
-        // 4. DOI TEN COT DATAGRIDVIEW
-        private void DoiTenCot(
-            DataGridView dgv,
-            string tenCot,
-            string tieuDe)
+        private void DoiTenCot(DataGridView dgv, string tenCot, string tieuDe)
         {
             if (dgv.Columns.Contains(tenCot))
-            {
-                dgv.Columns[tenCot].HeaderText =
-                    tieuDe;
-            }
+                dgv.Columns[tenCot].HeaderText = tieuDe;
         }
 
-        // 5. NUT LAM MOI THONG KE
-        private void btnThongKe_Click(
-            object sender, EventArgs e)
+        private void btnThongKe_Click(object sender, EventArgs e)
         {
             TaiThongKe();
-
-            // Khong can them SQL o day
-            // Vi BUS va DAL da xu ly
         }
 
-        private void lblTongLuotMuon_Click(object sender, EventArgs e)
-        {
-
-        }
+        private void lblTongLuotMuon_Click(object sender, EventArgs e) { }
     }
 }

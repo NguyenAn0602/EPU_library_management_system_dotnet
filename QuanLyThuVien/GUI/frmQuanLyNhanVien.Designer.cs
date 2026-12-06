@@ -86,7 +86,7 @@
             this.grpThongTin.Controls.Add(this.lblNgaySinh);
             this.grpThongTin.Controls.Add(this.lblHoTen);
             this.grpThongTin.Controls.Add(this.IblMaNV);
-            this.grpThongTin.Location = new System.Drawing.Point(20, 70);
+            this.grpThongTin.Location = new System.Drawing.Point(20, 23);
             this.grpThongTin.Name = "grpThongTin";
             this.grpThongTin.Size = new System.Drawing.Size(1040, 340);
             this.grpThongTin.TabIndex = 0;
@@ -282,7 +282,7 @@
             // 
             // btnThem
             // 
-            this.btnThem.Location = new System.Drawing.Point(170, 470);
+            this.btnThem.Location = new System.Drawing.Point(171, 425);
             this.btnThem.Name = "btnThem";
             this.btnThem.Size = new System.Drawing.Size(130, 40);
             this.btnThem.TabIndex = 1;
@@ -291,7 +291,7 @@
             // 
             // btnSua
             // 
-            this.btnSua.Location = new System.Drawing.Point(320, 470);
+            this.btnSua.Location = new System.Drawing.Point(322, 425);
             this.btnSua.Name = "btnSua";
             this.btnSua.Size = new System.Drawing.Size(130, 40);
             this.btnSua.TabIndex = 2;
@@ -300,7 +300,7 @@
             // 
             // btnXoa
             // 
-            this.btnXoa.Location = new System.Drawing.Point(470, 470);
+            this.btnXoa.Location = new System.Drawing.Point(469, 425);
             this.btnXoa.Name = "btnXoa";
             this.btnXoa.Size = new System.Drawing.Size(130, 40);
             this.btnXoa.TabIndex = 3;
@@ -309,7 +309,7 @@
             // 
             // btnLamMoi
             // 
-            this.btnLamMoi.Location = new System.Drawing.Point(620, 470);
+            this.btnLamMoi.Location = new System.Drawing.Point(620, 425);
             this.btnLamMoi.Name = "btnLamMoi";
             this.btnLamMoi.Size = new System.Drawing.Size(130, 40);
             this.btnLamMoi.TabIndex = 4;
@@ -318,7 +318,7 @@
             // 
             // btnTimKiem
             // 
-            this.btnTimKiem.Location = new System.Drawing.Point(770, 470);
+            this.btnTimKiem.Location = new System.Drawing.Point(770, 425);
             this.btnTimKiem.Name = "btnTimKiem";
             this.btnTimKiem.Size = new System.Drawing.Size(130, 40);
             this.btnTimKiem.TabIndex = 5;
@@ -327,7 +327,7 @@
             // 
             // txtTimKiem
             // 
-            this.txtTimKiem.Location = new System.Drawing.Point(620, 425);
+            this.txtTimKiem.Location = new System.Drawing.Point(620, 387);
             this.txtTimKiem.Name = "txtTimKiem";
             this.txtTimKiem.Size = new System.Drawing.Size(280, 33);
             this.txtTimKiem.TabIndex = 6;
@@ -335,7 +335,7 @@
             // lblTimKiem
             // 
             this.lblTimKiem.AutoSize = true;
-            this.lblTimKiem.Location = new System.Drawing.Point(540, 430);
+            this.lblTimKiem.Location = new System.Drawing.Point(543, 387);
             this.lblTimKiem.Name = "lblTimKiem";
             this.lblTimKiem.Size = new System.Drawing.Size(95, 28);
             this.lblTimKiem.TabIndex = 7;
@@ -347,21 +347,22 @@
             this.dgvNhanVien.AllowUserToDeleteRows = false;
             this.dgvNhanVien.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvNhanVien.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvNhanVien.Location = new System.Drawing.Point(20, 555);
+            this.dgvNhanVien.Location = new System.Drawing.Point(20, 521);
             this.dgvNhanVien.MultiSelect = false;
             this.dgvNhanVien.Name = "dgvNhanVien";
             this.dgvNhanVien.ReadOnly = true;
             this.dgvNhanVien.RowHeadersVisible = false;
             this.dgvNhanVien.RowHeadersWidth = 62;
             this.dgvNhanVien.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvNhanVien.Size = new System.Drawing.Size(1040, 115);
+            this.dgvNhanVien.Size = new System.Drawing.Size(948, 275);
             this.dgvNhanVien.TabIndex = 8;
+            this.dgvNhanVien.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvNhanVien_CellContentClick);
             // 
             // lblDanhSachNhanVien
             // 
             this.lblDanhSachNhanVien.AutoSize = true;
             this.lblDanhSachNhanVien.Font = new System.Drawing.Font("Segoe UI", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDanhSachNhanVien.Location = new System.Drawing.Point(20, 525);
+            this.lblDanhSachNhanVien.Location = new System.Drawing.Point(16, 481);
             this.lblDanhSachNhanVien.Name = "lblDanhSachNhanVien";
             this.lblDanhSachNhanVien.Size = new System.Drawing.Size(284, 31);
             this.lblDanhSachNhanVien.TabIndex = 9;
@@ -371,7 +372,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 28F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1265, 891);
+            this.ClientSize = new System.Drawing.Size(1175, 801);
             this.Controls.Add(this.lblDanhSachNhanVien);
             this.Controls.Add(this.dgvNhanVien);
             this.Controls.Add(this.lblTimKiem);
