@@ -323,12 +323,10 @@ namespace QuanLyThuVien.GUI
         private void btnChuyenManCuoi_Click(object sender, EventArgs e)
         {
             // Khi Thành viên 3 merge code Màn 7-8-9 vào main, mở comment 4 dòng dưới và thay đúng tên Form của bạn ấy:
-            // frmBaoCaoThongKe f = new frmBaoCaoThongKe();
-            // this.Hide();
-            // f.ShowDialog();
-            // this.Show();
-
-            MessageBox.Show("Chức năng Màn hình 7 - 8 - 9 đang được Thành viên 3 hoàn thiện và ghép nối!", "Thông báo");
+            frmQuanLyNhanVien f = new frmQuanLyNhanVien();
+            this.Hide();
+            f.ShowDialog();
+            this.Show();
         }
     }
 }

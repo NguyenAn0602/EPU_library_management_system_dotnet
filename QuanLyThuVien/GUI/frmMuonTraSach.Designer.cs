@@ -68,6 +68,7 @@ namespace QuanLyThuVien.GUI
             this.label8 = new System.Windows.Forms.Label();
             this.label9 = new System.Windows.Forms.Label();
             this.tabPage3 = new System.Windows.Forms.TabPage();
+            this.btnChuyenManCuoi = new System.Windows.Forms.Button();
             this.dgvChiTietTra = new System.Windows.Forms.DataGridView();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.btnXacNhanTra = new System.Windows.Forms.Button();
@@ -76,7 +77,6 @@ namespace QuanLyThuVien.GUI
             this.lblTrangThaiHan = new System.Windows.Forms.Label();
             this.lblSoNgayMuon = new System.Windows.Forms.Label();
             this.dgvPhieuDangMuon = new System.Windows.Forms.DataGridView();
-            this.btnChuyenManCuoi = new System.Windows.Forms.Button();
             this.tabControl1.SuspendLayout();
             this.tabPage1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvDocGia)).BeginInit();
@@ -112,7 +112,7 @@ namespace QuanLyThuVien.GUI
             this.tabPage1.Location = new System.Drawing.Point(4, 24);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(875, 420);
+            this.tabPage1.Size = new System.Drawing.Size(843, 420);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Quản lý Độc giả";
             this.tabPage1.UseVisualStyleBackColor = true;
@@ -127,7 +127,7 @@ namespace QuanLyThuVien.GUI
             this.dgvDocGia.Name = "dgvDocGia";
             this.dgvDocGia.ReadOnly = true;
             this.dgvDocGia.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvDocGia.Size = new System.Drawing.Size(869, 272);
+            this.dgvDocGia.Size = new System.Drawing.Size(837, 272);
             this.dgvDocGia.TabIndex = 5;
             this.dgvDocGia.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvDocGia_CellContentClick);
             // 
@@ -154,7 +154,7 @@ namespace QuanLyThuVien.GUI
             this.groupBox1.Dock = System.Windows.Forms.DockStyle.Top;
             this.groupBox1.Location = new System.Drawing.Point(3, 3);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(869, 142);
+            this.groupBox1.Size = new System.Drawing.Size(837, 142);
             this.groupBox1.TabIndex = 4;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Thông tin Độc giả && Trạng thái Thẻ";
@@ -329,7 +329,7 @@ namespace QuanLyThuVien.GUI
             this.tabPage2.Location = new System.Drawing.Point(4, 24);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(792, 422);
+            this.tabPage2.Size = new System.Drawing.Size(843, 420);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Lập Phiếu Mượn";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -344,7 +344,7 @@ namespace QuanLyThuVien.GUI
             this.dgvLichSuMuon.Name = "dgvLichSuMuon";
             this.dgvLichSuMuon.ReadOnly = true;
             this.dgvLichSuMuon.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvLichSuMuon.Size = new System.Drawing.Size(786, 145);
+            this.dgvLichSuMuon.Size = new System.Drawing.Size(837, 143);
             this.dgvLichSuMuon.TabIndex = 2;
             this.dgvLichSuMuon.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView2_CellContentClick);
             // 
@@ -357,7 +357,7 @@ namespace QuanLyThuVien.GUI
             this.dgvGioSach.Location = new System.Drawing.Point(3, 114);
             this.dgvGioSach.Name = "dgvGioSach";
             this.dgvGioSach.ReadOnly = true;
-            this.dgvGioSach.Size = new System.Drawing.Size(786, 160);
+            this.dgvGioSach.Size = new System.Drawing.Size(837, 160);
             this.dgvGioSach.TabIndex = 1;
             this.dgvGioSach.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvGioSach_CellContentClick);
             // 
@@ -378,7 +378,7 @@ namespace QuanLyThuVien.GUI
             this.groupBox2.Dock = System.Windows.Forms.DockStyle.Top;
             this.groupBox2.Location = new System.Drawing.Point(3, 3);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(786, 111);
+            this.groupBox2.Size = new System.Drawing.Size(837, 111);
             this.groupBox2.TabIndex = 0;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Thông tin Phiếu Mượn && Chọn Sách";
@@ -518,12 +518,26 @@ namespace QuanLyThuVien.GUI
             this.tabPage3.Text = "Quản lý Trả Sách";
             this.tabPage3.UseVisualStyleBackColor = true;
             // 
+            // btnChuyenManCuoi
+            // 
+            this.btnChuyenManCuoi.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnChuyenManCuoi.BackColor = System.Drawing.Color.LightSkyBlue;
+            this.btnChuyenManCuoi.Location = new System.Drawing.Point(609, 387);
+            this.btnChuyenManCuoi.Name = "btnChuyenManCuoi";
+            this.btnChuyenManCuoi.Size = new System.Drawing.Size(225, 30);
+            this.btnChuyenManCuoi.TabIndex = 5;
+            this.btnChuyenManCuoi.Text = "Chuyển sang Quản lý vi phạm (Màn 7)";
+            this.btnChuyenManCuoi.UseVisualStyleBackColor = false;
+            this.btnChuyenManCuoi.Click += new System.EventHandler(this.btnChuyenManCuoi_Click);
+            // 
             // dgvChiTietTra
             // 
             this.dgvChiTietTra.AllowUserToAddRows = false;
+            this.dgvChiTietTra.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvChiTietTra.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvChiTietTra.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvChiTietTra.Dock = System.Windows.Forms.DockStyle.Top;
             this.dgvChiTietTra.Location = new System.Drawing.Point(0, 265);
             this.dgvChiTietTra.Name = "dgvChiTietTra";
             this.dgvChiTietTra.ReadOnly = true;
@@ -609,18 +623,6 @@ namespace QuanLyThuVien.GUI
             this.dgvPhieuDangMuon.Size = new System.Drawing.Size(843, 199);
             this.dgvPhieuDangMuon.TabIndex = 0;
             this.dgvPhieuDangMuon.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvPhieuDangMuon_CellContentClick);
-            // 
-            // btnChuyenManCuoi
-            // 
-            this.btnChuyenManCuoi.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnChuyenManCuoi.BackColor = System.Drawing.Color.LightSkyBlue;
-            this.btnChuyenManCuoi.Location = new System.Drawing.Point(609, 387);
-            this.btnChuyenManCuoi.Name = "btnChuyenManCuoi";
-            this.btnChuyenManCuoi.Size = new System.Drawing.Size(225, 30);
-            this.btnChuyenManCuoi.TabIndex = 5;
-            this.btnChuyenManCuoi.Text = "Chuyển sang Quản lý vi phạm (Màn 7)";
-            this.btnChuyenManCuoi.UseVisualStyleBackColor = false;
-            this.btnChuyenManCuoi.Click += new System.EventHandler(this.btnChuyenManCuoi_Click);
             // 
             // frmMuonTraSach
             // 
